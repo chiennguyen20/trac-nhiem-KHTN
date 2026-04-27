@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Trang Quản Trị Câu Hỏi</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #eceff1; padding: 20px; }
+        .admin-box { max-width: 600px; margin: auto; background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        h2 { color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 10px; }
+        .form-group { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+        input, select { padding: 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; }
+        button { padding: 12px; cursor: pointer; border: none; border-radius: 6px; font-weight: bold; transition: 0.3s; }
+        .btn-add { background: #27ae60; color: white; }
+        .btn-add:hover { background: #219150; }
+        .q-item { display: flex; justify-content: space-between; padding: 10px; border-bottom: 1px solid #eee; align-items: center; }
+        .btn-del { background: #e74c3c; color: white; padding: 5px 10px; font-size: 12px; }
+    </style>
+</head>
+<body>
+
+<div class="admin-box">
+    <h2>⚙️ Quản lý câu hỏi</h2>
+    <div class="form-group">
+        <input type="text" id="q-title" placeholder="Nội dung câu hỏi">
+        <input type="text" id="q-img" placeholder="Link ảnh (Dán URL vào đây)">
+        <input type="text" id="opt-0" placeholder="Đáp án A">
+        <input type="text" id="opt-1" placeholder="Đáp án B">
+        <input type="text" id="opt-2" placeholder="Đáp án C">
+        <input type="text" id="opt-3" placeholder="Đáp án D">
+        <select id="q-correct">
+            <option value="0">Đúng là câu A</option>
+            <option value="1">Đúng là câu B</option>
+            <option value="2">Đúng là câu C</option>
+            <option value="3">Đúng là câu D</option>
+        </select>
+        <button class="btn-add" onclick="saveQuestion()">Thêm vào danh sách</button>
+    </div>
+
+    <h3>Danh sách hiện có</h3>
+    <div id="list-container"></div>
+</div>
+
+<script>
+    function getQuestions() {
+        return JSON.parse(localStorage.getItem('shared_quiz_data')) || [];
+    }
+
+    function saveQuestion() {
+        const questions = getQuestions();
+        const newQ = {
+            title: document.getElementById('q-title').value,
+            img: document.getElementById('q-img').value || 'https://via.placeholder.com/400x200',
+            options: [
+                document.getElementById('opt-0').value,
+                document.getElementById('opt-1').value,
+                document.getElementById('opt-2').value,
+                document.getElementById('opt-3').value
+            ],
+            correct: parseInt(document.getElementById('q-correct').value)
+        };
+        
+        questions.push(newQ);
+        localStorage.setItem('shared_quiz_data', JSON.stringify(questions));
+        renderList();
+        alert("Đã lưu!");
+    }
+
+    function deleteQ(index) {
+        let questions = getQuestions();
+        questions.splice(index, 1);
+        localStorage.setItem('shared_quiz_data', JSON.stringify(questions));
+        renderList();
+    }
+
+    function renderList() {
+        const container = document.getElementById('list-container');
+        const questions = getQuestions();
+        container.innerHTML = questions.map((q, i) => `
+            <div class="q-item">
+                <span>${i+1}. ${q.title}</span>
+                <button class="btn-del" onclick="deleteQ(${i})">Xóa</button>
+            </div>
+        `).join('');
+    }
+
+    renderList();
+</script>
+</body>
+</html>
